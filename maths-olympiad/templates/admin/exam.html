@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}: manage{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <p class="text-sm"><a class="link" href="/admin">All exams</a></p>
+    <h1 class="text-2xl font-bold">{{ exam.title }}</h1>
+    <p class="text-sm text-slate-700">{{ exam.starts_at | local }} &rarr; {{ exam.ends_at | local }} &middot; {{ phase | capitalize }} &middot; {{ questions | length }} questions &middot; {{ max_marks }} marks total
+      {% if not exam.published %}<span class="badge bg-amber-100 text-amber-900">Draft</span>{% endif %}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a class="btn-secondary" href="/admin/exams/{{ exam.id }}/edit">Edit details / paper</a>
+    <a class="btn-secondary" href="/admin/exams/{{ exam.id }}/leaderboard">Leaderboard</a>
+    {% if exam.paper_file %}<a class="btn-secondary" href="/exams/{{ exam.id }}/paper">Question paper</a>{% endif %}
+  </div>
+</div>
+
+<section class="card mt-6" aria-labelledby="pub">
+  <h2 id="pub" class="text-lg font-bold">Results</h2>
+  <p class="mt-1 text-sm text-slate-800">{{ 'Results are LIVE: students can see scores and ranks.' if exam.results_published else 'Results are hidden from students.' }}
+    {% if unchecked %}<strong class="text-red-800">{{ unchecked }} answer sheet(s) still need checking.</strong>{% endif %}</p>
+  <form method="post" action="/admin/exams/{{ exam.id }}/results" class="mt-3">
+    {% include "_csrf.html" %}
+    {% if exam.results_published %}<button class="btn-secondary" name="action" value="unpublish">Unpublish results</button>
+    {% else %}<button class="btn-primary" name="action" value="publish">Publish results</button>{% endif %}
+  </form>
+</section>
+
+<section id="questions" class="card mt-6" aria-labelledby="qs">
+  <h2 id="qs" class="text-lg font-bold">Questions</h2>
+  {% for q in questions %}
+    <div class="mt-3 flex items-start justify-between gap-3 border-t border-slate-100 pt-3 text-sm">
+      <div><p><strong>{{ loop.index }}.</strong> {{ q.text }} <span class="text-slate-600">({{ q.marks }} marks)</span></p>
+        <p class="mt-1 text-slate-700">A) {{ q.opt_a }} &nbsp; B) {{ q.opt_b }} &nbsp; C) {{ q.opt_c }} &nbsp; D) {{ q.opt_d }} &nbsp; <strong class="text-green-800">Answer: {{ q.correct }}</strong></p></div>
+      <form method="post" action="/admin/exams/{{ exam.id }}/questions/{{ q.id }}/delete" onsubmit="return confirm('Delete this question?')">{% include "_csrf.html" %}<button class="btn-secondary px-2 py-1 text-xs" type="submit">Delete</button></form>
+    </div>
+  {% else %}<p class="mt-2 text-sm text-slate-700">No questions yet.</p>{% endfor %}
+
+  <details class="mt-5 rounded-md border border-slate-200 p-4">
+    <summary class="cursor-pointer font-semibold">Add one question</summary>
+    <form method="post" action="/admin/exams/{{ exam.id }}/questions" class="mt-3 grid gap-3 sm:grid-cols-2">
+      {% include "_csrf.html" %}
+      <div class="sm:col-span-2"><label class="label" for="q-text">Question</label><textarea class="input" id="q-text" name="text" rows="2" required></textarea></div>
+      {% for k in ['a', 'b', 'c', 'd'] %}<div><label class="label" for="q-{{ k }}">Option {{ k | upper }}</label><input class="input" id="q-{{ k }}" name="{{ k }}" required></div>{% endfor %}
+      <div><label class="label" for="q-correct">Correct option</label><select class="input" id="q-correct" name="correct" required><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+      <div><label class="label" for="q-marks">Marks</label><input class="input" id="q-marks" name="marks" type="number" min="1" value="4" required></div>
+      <div class="sm:col-span-2"><button class="btn-primary" type="submit">Add question</button></div>
+    </form>
+  </details>
+  <details class="mt-3 rounded-md border border-slate-200 p-4">
+    <summary class="cursor-pointer font-semibold">Import many from CSV</summary>
+    <p class="mt-2 text-sm text-slate-700">UTF-8 CSV with header <code>text,a,b,c,d,correct,marks</code> (marks optional, default 4). Nothing is imported if any row is invalid.</p>
+    <form method="post" action="/admin/exams/{{ exam.id }}/questions/import" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-3">
+      {% include "_csrf.html" %}
+      <div><label class="label" for="csv_file">CSV file</label><input class="input" id="csv_file" name="csv_file" type="file" accept=".csv,text/csv" required></div>
+      <button class="btn-primary" type="submit">Import</button>
+    </form>
+  </details>
+</section>
+
+<section id="checking" class="card mt-6" aria-labelledby="reg">
+  <h2 id="reg" class="text-lg font-bold">Students &amp; answer-sheet checking</h2>
+  <div class="mt-3 overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-200">
+      <caption class="sr-only">Registered students</caption>
+      <thead class="bg-slate-100"><tr><th class="th" scope="col">Student</th><th class="th" scope="col">Payment</th><th class="th" scope="col">Online exam</th>
+        <th class="th" scope="col">Written sheet</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+      {% for p in people %}
+        <tr>
+          <td class="td">{{ p.name }}<br><span class="text-xs text-slate-600">{{ p.email }} &middot; Grade {{ p.grade }}</span></td>
+          <td class="td">{{ 'Paid' if p.status == 'paid' else 'Pending' }}</td>
+          <td class="td">{% if p.submitted_at %}Submitted: {{ p.mcq_score }} marks{% else %}{{ 'Not submitted' }}{% endif %}</td>
+          <td class="td">{% if not exam.written_max %}n/a
+            {% elif not p.sheet_id %}No upload
+            {% elif p.checked_at %}{{ p.written_score }}/{{ exam.written_max }} <a class="link" href="/admin/sheets/{{ p.sheet_id }}">Review</a>
+            {% else %}<a class="btn-primary px-3 py-1 text-xs" href="/admin/sheets/{{ p.sheet_id }}">Check now</a>{% endif %}</td>
+        </tr>
+      {% else %}<tr><td class="td" colspan="4">Nobody has registered yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

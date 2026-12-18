@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <h1 class="text-2xl font-bold">{{ exam.title }}</h1>
+    {% if not exam.published %}<p class="badge mt-2 bg-amber-100 text-amber-900">Draft: not visible to students</p>{% endif %}
+    {% if exam.description %}<p class="mt-3 whitespace-pre-line text-slate-800">{{ exam.description }}</p>{% endif %}
+    <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+      <div><dt class="font-semibold">For grades</dt><dd>{{ exam.grade_min }}&ndash;{{ exam.grade_max }}</dd></div>
+      <div><dt class="font-semibold">Fee</dt><dd>{{ exam.fee | money }}</dd></div>
+      <div><dt class="font-semibold">Exam window</dt><dd>{{ exam.starts_at | local }} &rarr; {{ exam.ends_at | local }}</dd></div>
+      <div><dt class="font-semibold">Time allowed</dt><dd>{{ exam.duration_min }} minutes once you start</dd></div>
+      <div><dt class="font-semibold">Online section</dt><dd>{{ n_questions }} multiple-choice questions{% if exam.negative_marking %}; {{ exam.negative_marking }} mark(s) deducted per wrong answer{% endif %}</dd></div>
+      <div><dt class="font-semibold">Written section</dt><dd>{% if exam.written_max %}Up to {{ exam.written_max }} marks. Solve on paper, upload a scan or photo.{% else %}None{% endif %}</dd></div>
+    </dl>
+    {% if can_paper %}<p class="mt-5"><a class="link" href="/exams/{{ exam.id }}/paper">Download question paper (PDF)</a></p>{% endif %}
+  </section>
+
+  <aside class="card h-fit" aria-label="Registration">
+    <h2 class="text-lg font-bold">Your status</h2>
+    {% if not user %}
+      <p class="mt-3 text-sm">Please log in or sign up to register.</p>
+      <div class="mt-3 flex gap-2"><a class="btn-primary" href="/login?next=/exams/{{ exam.id }}">Log in</a><a class="btn-secondary" href="/register">Sign up</a></div>
+    {% elif user.role == 'admin' %}
+      <a class="btn-primary mt-3" href="/admin/exams/{{ exam.id }}">Manage this exam</a>
+    {% elif reg and reg.status == 'paid' %}
+      <p class="mt-3 text-sm font-semibold text-green-800">You are registered.</p>
+      <div class="mt-3 flex flex-col gap-2">
+        {% if phase == 'open' %}<a class="btn-primary" href="/exams/{{ exam.id }}/take">Go to exam</a>{% endif %}
+        {% if exam.written_max %}<a class="btn-secondary" href="/exams/{{ exam.id }}/upload">Written section upload</a>{% endif %}
+        <a class="btn-secondary" href="/dashboard">My dashboard</a>
+      </div>
+    {% elif phase == 'closed' %}
+      <p class="mt-3 text-sm">This exam has finished. Registration is closed.</p>
+    {% elif not eligible %}
+      <p class="mt-3 text-sm">This exam is for grades {{ exam.grade_min }}&ndash;{{ exam.grade_max }}. Your profile is grade {{ user.grade }}.</p>
+    {% else %}
+      {% if reg %}<p class="mt-3 text-sm font-semibold text-red-800">Payment pending.</p>{% endif %}
+      <form method="post" action="/exams/{{ exam.id }}/register" class="mt-3">{% include "_csrf.html" %}
+        <button class="btn-primary w-full" type="submit">{{ 'Complete payment' if reg else 'Register' }}{% if exam.fee %} &middot; {{ exam.fee | money }}{% endif %}</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

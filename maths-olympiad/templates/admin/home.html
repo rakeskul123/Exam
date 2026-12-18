@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">Admin: exams</h1>
+  <a class="btn-primary" href="/admin/exams/new">New exam</a>
+</div>
+<div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+  <table class="min-w-full divide-y divide-slate-200">
+    <caption class="sr-only">All exams</caption>
+    <thead class="bg-slate-100"><tr>
+      <th class="th" scope="col">Exam</th><th class="th" scope="col">Window</th><th class="th" scope="col">Status</th>
+      <th class="th" scope="col">Paid</th><th class="th" scope="col">Submitted</th><th class="th" scope="col">To check</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    {% for e in exams %}
+      <tr>
+        <td class="td"><a class="link" href="/admin/exams/{{ e.id }}">{{ e.title }}</a><br><span class="text-xs text-slate-600">Grades {{ e.grade_min }}-{{ e.grade_max }} &middot; {{ e.fee | money }}</span></td>
+        <td class="td">{{ e.starts_at | local }}<br>&rarr; {{ e.ends_at | local }}</td>
+        <td class="td">{{ phase(e) | capitalize }}<br>{% if not e.published %}<span class="badge bg-amber-100 text-amber-900">Draft</span>{% endif %}
+          {% if e.results_published %}<span class="badge bg-green-100 text-green-900">Results live</span>{% endif %}</td>
+        <td class="td">{{ e.paid }}</td><td class="td">{{ e.submitted }}</td>
+        <td class="td">{% if e.to_check %}<strong class="text-red-800">{{ e.to_check }}</strong>{% else %}0{% endif %}</td>
+      </tr>
+    {% else %}<tr><td class="td" colspan="6">No exams yet. Create the first one.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

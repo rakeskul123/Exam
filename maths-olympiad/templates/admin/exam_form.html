@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if exam else 'New' }} exam{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <h1 class="text-2xl font-bold">{{ 'Edit exam' if exam else 'New exam' }}</h1>
+  {% if errors %}<ul role="alert" class="mt-4 list-disc rounded-md border border-red-300 bg-red-50 py-3 pl-8 pr-4 text-sm text-red-900">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="card mt-4 grid gap-4 sm:grid-cols-2">
+    {% include "_csrf.html" %}
+    <div class="sm:col-span-2"><label class="label" for="title">Title</label><input class="input" id="title" name="title" required value="{{ form.get('title', '') }}"></div>
+    <div class="sm:col-span-2"><label class="label" for="description">Description / instructions</label><textarea class="input" id="description" name="description" rows="4">{{ form.get('description', '') }}</textarea></div>
+    <div><label class="label" for="grade_min">Lowest grade</label><input class="input" id="grade_min" name="grade_min" type="number" min="1" max="12" required value="{{ form.get('grade_min', '') }}"></div>
+    <div><label class="label" for="grade_max">Highest grade</label><input class="input" id="grade_max" name="grade_max" type="number" min="1" max="12" required value="{{ form.get('grade_max', '') }}"></div>
+    <div><label class="label" for="starts_at">Window opens ({{ tz_name }})</label><input class="input" id="starts_at" name="starts_at" type="datetime-local" required value="{{ form.get('starts_at', '') }}"></div>
+    <div><label class="label" for="ends_at">Window closes ({{ tz_name }})</label><input class="input" id="ends_at" name="ends_at" type="datetime-local" required value="{{ form.get('ends_at', '') }}"></div>
+    <div><label class="label" for="duration_min">Duration once started (minutes)</label><input class="input" id="duration_min" name="duration_min" type="number" min="5" max="480" required value="{{ form.get('duration_min', '') }}"></div>
+    <div><label class="label" for="fee">Fee (whole units, 0 = free)</label><input class="input" id="fee" name="fee" type="number" min="0" required value="{{ form.get('fee', '') }}"></div>
+    <div><label class="label" for="negative_marking">Marks lost per wrong answer</label><input class="input" id="negative_marking" name="negative_marking" type="number" min="0" required value="{{ form.get('negative_marking', '') }}"></div>
+    <div><label class="label" for="written_max">Written section marks (0 = none)</label><input class="input" id="written_max" name="written_max" type="number" min="0" required value="{{ form.get('written_max', '') }}"></div>
+    <div class="sm:col-span-2"><label class="label" for="paper">Question paper PDF (optional{% if exam and exam.paper_name %}; current: {{ exam.paper_name }}, upload to replace{% endif %})</label>
+      <input class="input" id="paper" name="paper" type="file" accept=".pdf,application/pdf"></div>
+    <div class="sm:col-span-2"><label class="flex items-center gap-2 font-medium"><input class="h-4 w-4" type="checkbox" name="published" {{ 'checked' if form.get('published') in ('1', 'on') }}> Published (visible to students)</label></div>
+    <div class="sm:col-span-2 flex gap-3"><button class="btn-primary" type="submit">Save exam</button><a class="btn-secondary" href="{{ '/admin/exams/' ~ exam.id if exam else '/admin' }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

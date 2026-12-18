@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold">My exams</h1>
+{% if not items %}
+  <p class="mt-3">You haven't registered for any exam yet. <a class="link" href="/exams">Browse exams</a>.</p>
+{% endif %}
+<div class="mt-4 space-y-4">
+{% for it in items %}{% set e = it.exam %}
+  <section class="card" aria-labelledby="ex{{ e.id }}">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 id="ex{{ e.id }}" class="text-lg font-bold"><a class="hover:underline" href="/exams/{{ e.id }}">{{ e.title }}</a></h2>
+        <p class="text-sm text-slate-700">{{ e.starts_at | local }} &rarr; {{ e.ends_at | local }}</p>
+      </div>
+      {% if it.reg.status == 'paid' %}<span class="badge bg-green-100 text-green-900">Paid / registered</span>
+      {% else %}<span class="badge bg-red-100 text-red-900">Payment pending</span>{% endif %}
+    </div>
+
+    <ol class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+      <li><span class="font-semibold">Online exam:</span>
+        {% if it.attempt and it.attempt.submitted_at %}Submitted ({{ it.attempt.submitted_at | local }})
+        {% elif it.attempt %}In progress, ends {{ it.attempt.deadline | local }}
+        {% elif it.phase == 'open' and it.reg.status == 'paid' %}Ready to start
+        {% elif it.phase == 'upcoming' %}Opens {{ e.starts_at | local }}
+        {% elif it.phase == 'closed' %}Missed{% else %}&mdash;{% endif %}</li>
+      <li><span class="font-semibold">Written section:</span>
+        {% if not e.written_max %}Not part of this exam
+        {% elif it.sheet and it.sheet.checked_at %}Checked: {{ it.sheet.written_score }}/{{ e.written_max }}
+        {% elif it.sheet %}Uploaded, awaiting checking
+        {% else %}Not uploaded{% endif %}</li>
+      <li><span class="font-semibold">Result:</span>
+        {% if e.results_published and it.attempt and it.attempt.submitted_at %}Published{% else %}Not published yet{% endif %}</li>
+    </ol>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      {% if it.reg.status != 'paid' and it.phase != 'closed' %}
+        <form method="post" action="/exams/{{ e.id }}/register">{% include "_csrf.html" %}<button class="btn-primary" type="submit">Complete payment ({{ e.fee | money }})</button></form>
+      {% endif %}
+      {% if it.reg.status == 'paid' and it.phase == 'open' and not (it.attempt and it.attempt.submitted_at) %}
+        <a class="btn-primary" href="/exams/{{ e.id }}/take">{{ 'Continue exam' if it.attempt else 'Start exam' }}</a>
+      {% endif %}
+      {% if it.reg.status == 'paid' and e.written_max %}
+        <a class="btn-secondary" href="/exams/{{ e.id }}/upload">{{ 'Replace answer sheet' if it.sheet else 'Upload answer sheet' }}</a>
+      {% endif %}
+      {% if it.sheet %}<a class="btn-secondary" href="/sheets/{{ it.sheet.id }}/file">View my upload</a>{% endif %}
+      {% if it.attempt and it.attempt.submitted_at %}<a class="btn-secondary" href="/exams/{{ e.id }}/result">View result</a>{% endif %}
+    </div>
+    {% if it.payment %}<p class="mt-3 text-xs text-slate-600">Payment {{ it.payment.provider_ref }}: {{ it.payment.status }}</p>{% endif %}
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <h1 class="text-2xl font-bold">Create a student account</h1>
+  {% if errors %}<ul role="alert" class="mt-4 list-disc rounded-md border border-red-300 bg-red-50 py-3 pl-8 pr-4 text-sm text-red-900">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" action="/register" class="card mt-4 space-y-4">
+    {% include "_csrf.html" %}
+    <div><label class="label" for="name">Student's full name</label><input class="input" id="name" name="name" required autocomplete="name" value="{{ form.get('name', '') }}"></div>
+    <div><label class="label" for="email">Email</label><input class="input" id="email" name="email" type="email" required autocomplete="email" value="{{ form.get('email', '') }}"></div>
+    <div><label class="label" for="password">Password (8+ characters)</label><input class="input" id="password" name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div><label class="label" for="grade">Grade</label>
+      <select class="input" id="grade" name="grade" required>
+        <option value="">Choose...</option>
+        {% for g in range(1, 13) %}<option value="{{ g }}" {{ 'selected' if form.get('grade') == g }}>Grade {{ g }}</option>{% endfor %}
+      </select></div>
+    <div><label class="label" for="school">School (optional)</label><input class="input" id="school" name="school" autocomplete="organization" value="{{ form.get('school', '') }}"></div>
+    <button class="btn-primary w-full" type="submit">Create account</button>
+  </form>
+  <p class="mt-4 text-sm">Already registered? <a class="link" href="/login">Log in</a></p>
+</div>
+{% endblock %}

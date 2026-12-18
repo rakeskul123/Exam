@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="rounded-2xl bg-gradient-to-br from-indigo-800 to-indigo-950 px-6 py-12 text-white">
+  <h1 class="text-3xl font-extrabold sm:text-4xl">Think. Solve. Shine.</h1>
+  <p class="mt-3 max-w-2xl text-indigo-100">Sign up, register for an olympiad, pay online, take the timed exam from home, upload your written working, and get your rank when results are out.</p>
+  <div class="mt-6 flex gap-3">
+    <a class="btn bg-yellow-400 text-slate-900 hover:bg-yellow-300" href="/exams">Browse exams</a>
+    {% if not user %}<a class="btn border border-white text-white hover:bg-indigo-700" href="/register">Create account</a>{% endif %}
+  </div>
+</section>
+
+<section class="mt-10" aria-labelledby="how">
+  <h2 id="how" class="text-xl font-bold">How it works</h2>
+  <ol class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    {% for step, text in [("1. Sign up", "Create a student account with grade and school."), ("2. Register", "Choose an exam for your grade."), ("3. Pay", "Pay the exam fee securely online."), ("4. Take the exam", "Timed MCQs, autosaved. Optional written section: upload your sheet."), ("5. Results", "Papers are checked; scores and ranks are published.")] %}
+    <li class="card"><p class="font-bold text-indigo-800">{{ step }}</p><p class="mt-1 text-sm text-slate-700">{{ text }}</p></li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="mt-10" aria-labelledby="up">
+  <h2 id="up" class="text-xl font-bold">Upcoming &amp; open exams</h2>
+  {% if exams %}
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{% for e in exams %}{% include "_exam_card.html" %}{% endfor %}</div>
+  {% else %}<p class="mt-3 text-slate-700">No exams are scheduled yet. Check back soon.</p>{% endif %}
+</section>
+{% endblock %}

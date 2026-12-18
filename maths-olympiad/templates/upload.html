@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Upload answer sheet{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-xl card">
+  <h1 class="text-2xl font-bold">Written section: {{ exam.title }}</h1>
+  <p class="mt-2 text-sm text-slate-800">Solve the written questions on paper, then upload a clear scan or photo (PDF, PNG or JPG, up to {{ max_mb }} MB). Put your name and grade on the first page.</p>
+  {% if sheet %}
+    <p class="mt-4 text-sm">Current upload: <a class="link" href="/sheets/{{ sheet.id }}/file">{{ sheet.original_name }}</a> ({{ sheet.uploaded_at | local }}).
+      {% if sheet.checked_at %}<strong>Checked: {{ sheet.written_score }}/{{ exam.written_max }}.</strong>{% endif %}</p>
+  {% endif %}
+  {% if sheet and sheet.checked_at %}
+    <p class="mt-4 rounded-md bg-slate-100 p-3 text-sm">Your sheet has been checked and can't be replaced.</p>
+  {% elif open %}
+    <form method="post" action="/exams/{{ exam.id }}/upload" enctype="multipart/form-data" class="mt-4 space-y-4">
+      {% include "_csrf.html" %}
+      <div><label class="label" for="sheet">{{ 'Replace file' if sheet else 'Answer sheet file' }}</label>
+        <input class="input" id="sheet" name="sheet" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></div>
+      <button class="btn-primary" type="submit">Upload</button>
+    </form>
+  {% else %}
+    <p class="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">The upload window is closed (or hasn't opened yet).</p>
+  {% endif %}
+  <p class="mt-4"><a class="link" href="/dashboard">Back to dashboard</a></p>
+</div>
+{% endblock %}

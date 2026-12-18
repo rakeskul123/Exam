@@ -1,0 +1,13 @@
+{# Reusable exam summary card. Expects `e` (exam row) and optionally `mine_status`. #}
+<article class="card flex flex-col gap-2">
+  <h3 class="text-lg font-bold"><a class="hover:underline" href="/exams/{{ e.id }}">{{ e.title }}</a></h3>
+  <p class="text-sm text-slate-700">Grades {{ e.grade_min }}&ndash;{{ e.grade_max }} &middot; {{ e.duration_min }} min &middot; {{ e.fee | money }}</p>
+  <p class="text-sm text-slate-700">{{ e.starts_at | local }} &rarr; {{ e.ends_at | local }}</p>
+  <p>
+    {% set p = phase(e) %}
+    <span class="badge {{ 'bg-green-100 text-green-900' if p == 'open' else 'bg-amber-100 text-amber-900' if p == 'upcoming' else 'bg-slate-200 text-slate-800' }}">
+      {{ 'Open now' if p == 'open' else 'Upcoming' if p == 'upcoming' else 'Closed' }}</span>
+    {% if mine_status == 'paid' %}<span class="badge bg-indigo-100 text-indigo-900">Registered</span>
+    {% elif mine_status == 'pending' %}<span class="badge bg-red-100 text-red-900">Payment pending</span>{% endif %}
+  </p>
+</article>

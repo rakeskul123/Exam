@@ -1,0 +1,6 @@
+# Caddy terminates TLS (automatic Let's Encrypt certificates) and forwards to the app on localhost only.
+# Replace the hostname with your real domain; DNS must point at this server, ports 80/443 open.
+olympiad.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+}

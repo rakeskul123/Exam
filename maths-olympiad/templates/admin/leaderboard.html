@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<p class="text-sm"><a class="link" href="/admin/exams/{{ exam.id }}">Back to {{ exam.title }}</a></p>
+<h1 class="text-2xl font-bold">Leaderboard: {{ exam.title }}</h1>
+<p class="mt-1 text-sm text-slate-700">Total marks available: {{ max_marks }}. Ties share a rank. Students who haven't had a written sheet checked count 0 for it.</p>
+<div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+  <table class="min-w-full divide-y divide-slate-200">
+    <caption class="sr-only">Ranked results</caption>
+    <thead class="bg-slate-100"><tr><th class="th" scope="col">Rank</th><th class="th" scope="col">Student</th><th class="th" scope="col">Grade</th><th class="th" scope="col">School</th>
+      <th class="th" scope="col">Online</th><th class="th" scope="col">Written</th><th class="th" scope="col">Total</th><th class="th" scope="col">%</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    {% for r in board %}
+      <tr><td class="td font-bold">{{ r.rank }}</td><td class="td">{{ r.name }}</td><td class="td">{{ r.grade }}</td><td class="td">{{ r.school or '' }}</td>
+        <td class="td">{{ r.mcq_score }}</td><td class="td">{{ r.written_score if r.written_score is not none else '' }}</td>
+        <td class="td font-bold">{{ r.total }}</td><td class="td">{{ r.percent }}</td></tr>
+    {% else %}<tr><td class="td" colspan="8">No submitted attempts yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

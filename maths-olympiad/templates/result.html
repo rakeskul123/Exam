@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-xl card">
+  <h1 class="text-2xl font-bold">{{ exam.title }}: result</h1>
+  {% if not row %}
+    <p class="mt-4 rounded-md bg-indigo-50 p-4 text-indigo-900">Your exam is submitted. Results will appear here once the organisers have checked all papers and published them.</p>
+  {% else %}
+    <p class="mt-4 text-sm text-slate-700">Your total score</p>
+    <p class="text-5xl font-extrabold text-indigo-800">{{ row.total }}<span class="text-2xl font-semibold text-slate-600"> / {{ max_total }}</span></p>
+    <p class="mt-1 text-slate-800">{{ row.percent }}%</p>
+    <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
+      <div><dt class="font-semibold">Rank</dt><dd class="text-xl font-bold">{{ row.rank }} <span class="text-sm font-normal text-slate-600">of {{ board_size }}</span></dd></div>
+      <div><dt class="font-semibold">Online section</dt><dd class="text-xl font-bold">{{ row.mcq_score }}</dd></div>
+      {% if exam.written_max %}<div><dt class="font-semibold">Written section</dt><dd class="text-xl font-bold">{{ row.written_score or 0 }} <span class="text-sm font-normal text-slate-600">/ {{ exam.written_max }}</span></dd></div>{% endif %}
+    </dl>
+    {% if sheet and sheet.feedback %}<div class="mt-5 rounded-md bg-slate-100 p-3 text-sm"><p class="font-semibold">Examiner's feedback</p><p class="mt-1 whitespace-pre-line">{{ sheet.feedback }}</p></div>{% endif %}
+  {% endif %}
+  <p class="mt-5"><a class="link" href="/dashboard">Back to dashboard</a></p>
+</div>
+{% endblock %}

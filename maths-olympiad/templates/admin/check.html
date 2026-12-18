@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Check answer sheet{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <p class="text-sm"><a class="link" href="/admin/exams/{{ sheet.exam_id }}#checking">Back to {{ sheet.title }}</a></p>
+  <h1 class="text-2xl font-bold">Check: {{ sheet.student }} (grade {{ sheet.grade }})</h1>
+  <div class="mt-4 grid gap-6 lg:grid-cols-3">
+    <section class="card lg:col-span-2" aria-label="Uploaded sheet">
+      <p class="text-sm">File: <a class="link" href="/sheets/{{ sheet.id }}/file" target="_blank" rel="noopener">{{ sheet.original_name }}</a> (uploaded {{ sheet.uploaded_at | local }})</p>
+      {% if sheet.original_name.lower().endswith('.pdf') %}
+        <iframe class="mt-3 h-[70vh] w-full rounded border border-slate-300" src="/sheets/{{ sheet.id }}/file" title="Answer sheet PDF"></iframe>
+      {% else %}
+        <img class="mt-3 max-h-[70vh] w-full rounded border border-slate-300 object-contain" src="/sheets/{{ sheet.id }}/file" alt="Scanned answer sheet of {{ sheet.student }}">
+      {% endif %}
+    </section>
+    <section class="card h-fit" aria-label="Marks">
+      {% if error %}<p role="alert" class="mb-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900">{{ error }}</p>{% endif %}
+      <form method="post" class="space-y-4">
+        {% include "_csrf.html" %}
+        <div><label class="label" for="written_score">Marks (0&ndash;{{ sheet.written_max }})</label>
+          <input class="input" id="written_score" name="written_score" type="number" min="0" max="{{ sheet.written_max }}" required value="{{ sheet.written_score if sheet.written_score is not none }}"></div>
+        <div><label class="label" for="feedback">Feedback for the student (optional)</label>
+          <textarea class="input" id="feedback" name="feedback" rows="5" maxlength="1000">{{ sheet.feedback or '' }}</textarea></div>
+        <button class="btn-primary w-full" type="submit">Save marks</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
