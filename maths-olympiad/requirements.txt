@@ -7,3 +7,5 @@ tzdata
 httpx   # outbound calls to the payment gateway (also used by tests)
 # dev / tests
 pytest
+Flask
+gunicorn
